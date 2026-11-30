@@ -80,20 +80,20 @@ a1.text(2036, ac_tot[-1] + 1800, f"USD {miles(ac_tot[-1])} M", color=GRIS_T, fon
 a1.text(2027.0, 24000, f"USD {miles(c_ppt)} M" + NL + "cada año", color=GRIS_T, fontsize=12, fontweight="bold", ha="left", va="center")
 estilo(a1, 66000, 10000)
 a1.set_ylabel("Millones de dólares, acumulado", fontsize=10, color=GRAY)
-a1.set_title("1. Lo que está en juego: lo que gastan hoy en Colombia" + NL + "los migrantes con PPT", loc="left", fontsize=12.5, fontweight="bold", color=INK, pad=10)
+a1.set_title("1. Lo que está en juego: lo que hoy gastan en Colombia" + NL + "los migrantes con PPT", loc="left", fontsize=12.5, fontweight="bold", color=INK, pad=10)
 
 # ---- panel 2
 a2.fill_between(YRS, ac_rec, ac_ben, where=ac_ben >= ac_rec, interpolate=True, color=BLUE, alpha=0.12, lw=0, zorder=1)
 a2.plot(YRS, ac_ben, color=BLUE, lw=3.4, marker="o", ms=5.5, zorder=3)
 a2.plot(YRS, ac_rec, color=ORANGE, lw=3.4, marker="o", ms=5.5, zorder=3)
-a2.text(2036, ac_ben[-1] + 500, f"Lo que gana el país: USD {miles(ac_ben[-1])} M", color=BLUE, fontsize=11.5, fontweight="bold", ha="right", va="bottom")
-a2.text(2036, ac_rec[-1] + 450, "Lo máximo que recibe" + NL + f"Cancillería: USD {miles(ac_rec[-1])} M", color=ORANGE, fontsize=11.5, fontweight="bold", ha="right", va="bottom")
+a2.text(2031.4, 16800, "Lo que el país pierde" + NL + "si quedan irregulares" + NL + f"USD {miles(ac_ben[-1])} M", color=BLUE, fontsize=12, fontweight="bold", ha="left", va="top")
+a2.text(2036, ac_rec[-1] + 450, "Lo máximo que recibiría" + NL + "Cancillería si todos pagaran" + NL + f"USD {miles(ac_rec[-1])} M", color=ORANGE, fontsize=11.5, fontweight="bold", ha="right", va="bottom")
 a2.text(2035.3, 5600, f"{miles(np.floor(veces))} veces más", fontsize=17, fontweight="bold", color=NAVY, ha="right", va="center")
-estilo(a2, 17500, 2500)
-a2.set_title("2. Lo que recibiría Cancillería si todos pagaran la visa" + NL + "frente a lo que gana el país si siguen regulares", loc="left", fontsize=12.5, fontweight="bold", color=INK, pad=10)
+estilo(a2, 18500, 2500)
+a2.set_title("2. Lo que recibiría Cancillería frente a lo que el país" + NL + "pierde si la tarifa los deja en la irregularidad", loc="left", fontsize=12.5, fontweight="bold", color=INK, pad=10)
 
-fig.text(0.02, 0.965, f"Los migrantes con PPT gastan USD {miles(c_ppt)} millones al año en Colombia; aunque todos pagaran la Visa R," + NL +
-         f"Cancillería recibiría {miles(np.floor(veces))} veces menos de lo que el país gana si siguen regulares",
+fig.text(0.02, 0.965, "Aunque todos los migrantes con PPT pagaran la Visa R, Cancillería recibiría" + NL +
+         f"{miles(np.floor(veces))} veces menos de lo que el país pierde si la tarifa los deja en la irregularidad",
          fontsize=15, fontweight="bold", ha="left", va="top")
 fig.text(0.02, 0.02, "Fuente: cálculos propios con DANE (GEIH 2025, cuentas nacionales), EPM VIII-2025, Migración Colombia y Cancillería; Ibáñez et al. (2025), JEEA;"
          + " De Arcangelis y Joxhe (2015). Panel 2: incluye el aumento de 8,8 % en el consumo por la residencia permanente.", fontsize=7.4, color=GRAY, ha="left")
