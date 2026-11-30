@@ -49,37 +49,28 @@ cruce = YRS[np.argmax(ac_ben > ac_rec)]
 veces = ac_ben[-1] / ac_rec[-1]
 print("cruce", cruce, "veces", round(veces, 1))
 
-# ======================= gráfico
-fig, ax = plt.subplots(figsize=(9.6, 5.9)); fig.subplots_adjust(left=0.1, right=0.83, top=0.77, bottom=0.11)
-ax.fill_between(YRS, ac_rec, ac_ben, where=ac_ben >= ac_rec, interpolate=True, color=BLUE, alpha=0.14, lw=0, zorder=1)
-ax.plot(YRS, ac_ben, color=BLUE, lw=3.4, marker="o", ms=6, zorder=3)
-ax.plot(YRS, ac_rec, color=ORANGE, lw=3.4, marker="o", ms=6, zorder=3)
-ax.text(2036.3, ac_ben[-1], f"USD {miles(ac_ben[-1])} M" + NL + "beneficio económico" + NL + "de la regularidad",
-        color=BLUE, fontsize=11.5, fontweight="bold", va="center")
-ax.text(2036.3, ac_rec[-1] + 250, f"USD {miles(ac_rec[-1])} M" + NL + "lo máximo que" + NL + "recauda Cancillería",
-        color=ORANGE, fontsize=11.5, fontweight="bold", va="center")
-# cruce
-i = list(YRS).index(cruce)
-ax.annotate(f"En {cruce} el beneficio ya supera" + NL + "todo lo que la tarifa podría recaudar", xy=(cruce, ac_ben[i]), xytext=(2027.3, 5200),
-            fontsize=10.5, color=NAVY, fontweight="bold", arrowprops=dict(arrowstyle="-", color=NAVY, lw=0.9))
-ax.text(2035.2, 5000, f"{miles(np.floor(veces))} veces más" + NL + "a 2036", fontsize=17, fontweight="bold", color=NAVY, ha="right", va="center", linespacing=1.1)
+# ======================= gráfico (versión simple: dos líneas, dos cifras)
+fig, ax = plt.subplots(figsize=(9.6, 5.6)); fig.subplots_adjust(left=0.1, right=0.8, top=0.83, bottom=0.1)
+ax.fill_between(YRS, ac_rec, ac_ben, where=ac_ben >= ac_rec, interpolate=True, color=BLUE, alpha=0.12, lw=0, zorder=1)
+ax.plot(YRS, ac_ben, color=BLUE, lw=3.6, marker="o", ms=6, zorder=3)
+ax.plot(YRS, ac_rec, color=ORANGE, lw=3.6, marker="o", ms=6, zorder=3)
+ax.text(2036.3, ac_ben[-1], "Lo que gana" + NL + "el país" + NL + f"USD {miles(ac_ben[-1])} M", color=BLUE, fontsize=13, fontweight="bold", va="center")
+ax.text(2036.3, ac_rec[-1] + 300, "Lo máximo que" + NL + "recibe Cancillería" + NL + f"USD {miles(ac_rec[-1])} M", color=ORANGE, fontsize=13, fontweight="bold", va="center")
+ax.text(2034.9, 5200, f"{miles(np.floor(veces))} veces más", fontsize=20, fontweight="bold", color=NAVY, ha="right", va="center")
 ax.axvline(2031, color=GRAY, lw=0.8, ls="--", zorder=1)
-ax.text(2031.1, ax_top := 16500, "Mayo de 2031: vence el PPT." + NL + "Con la visa siguen regulares", fontsize=9.5, color=GRAY, va="top")
+ax.text(2030.9, 16300, "Vence el PPT", fontsize=10, color=GRAY, ha="right", va="top")
 ax.set_xticks(YRS); ax.set_xticklabels([str(y) for y in YRS], fontsize=10.5)
 ax.set_xlim(2026.6, 2036.2); ax.set_ylim(0, 17000)
 ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: miles(v)))
-ax.set_ylabel("Millones de dólares, acumulado desde 2027", fontsize=10, color=GRAY)
+ax.set_ylabel("Millones de dólares, acumulado", fontsize=10.5, color=GRAY)
 ax.tick_params(axis="x", length=0); ax.tick_params(axis="y", labelsize=10, colors="#444444", length=3)
 ax.grid(axis="y", color="#e6e9ee", lw=0.7, zorder=0)
-for s in ["top", "right"]:
-    ax.spines[s].set_visible(False)
+for s_ in ["top", "right"]:
+    ax.spines[s_].set_visible(False)
 ax.spines["bottom"].set_color("#999999"); ax.spines["left"].set_color("#999999")
-fig.text(0.03, 0.965, f"Aun si los 2 millones de titulares de PPT pagaran la Visa R, Cancillería recaudaría" + NL +
-         f"USD {miles(ac_rec[-1])} millones una sola vez; perder su regularidad le costaría al país {miles(np.floor(veces))} veces más",
-         fontsize=14.5, fontweight="bold", ha="left", va="top")
-fig.text(0.03, 0.845, f"Recaudo: {pc(PPT / 1e6, 2)} millones de titulares de PPT x USD 464, a medida que cumplen 5 años con PPT. Beneficio: consumo de los hogares"
-         + NL + "venezolanos que se gana con la residencia (+8,8 %) y que se conserva al seguir regulares (+48 %). Todo lo demás constante en 2025.",
-         fontsize=10, ha="left", va="top", color=GRAY)
+fig.text(0.03, 0.965, "Aunque todos los migrantes con PPT pagaran la Visa R, lo que recibiría" + NL +
+         f"Cancillería es {miles(np.floor(veces))} veces menos que lo que el país gana si siguen regulares",
+         fontsize=15, fontweight="bold", ha="left", va="top")
 fig.text(0.03, 0.02, "Fuente: cálculos propios con DANE (GEIH 2025, cuentas nacionales), EPM VIII-2025, Migración Colombia y Cancillería; Ibáñez et al. (2025), JEEA;"
          + " De Arcangelis y Joxhe (2015).", fontsize=7.4, color=GRAY, ha="left")
 fig.savefig(FIG / "pr25_recaudo_maximo_vs_beneficio.png", dpi=250, facecolor="white"); plt.close(fig)
