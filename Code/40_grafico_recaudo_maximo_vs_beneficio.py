@@ -51,31 +51,50 @@ cruce = YRS[np.argmax(ac_ben > ac_rec)]
 veces = ac_ben[-1] / ac_rec[-1]
 print("cruce", cruce, "veces", round(veces, 1))
 
-# ======================= gráfico (versión simple: dos líneas, dos cifras)
-fig, ax = plt.subplots(figsize=(9.6, 5.6)); fig.subplots_adjust(left=0.1, right=0.8, top=0.83, bottom=0.1)
-ax.fill_between(YRS, ac_rec, ac_ben, where=ac_ben >= ac_rec, interpolate=True, color=BLUE, alpha=0.12, lw=0, zorder=1)
-ax.plot(YRS, ac_tot, color="#9aa3ae", lw=2.4, marker="o", ms=4.5, zorder=2)
-ax.text(2036.3, ac_tot[-1], "Aporte total de los" + NL + "migrantes regulares" + NL + f"USD {miles(ac_tot[-1])} M", color="#7d8794", fontsize=12, fontweight="bold", va="center")
-ax.text(2030.8, ac_tot[YRS == 2031][0] + 2500, "Lo que está en juego" + NL + "cuando vence el PPT", color="#7d8794", fontsize=11, ha="right", va="bottom")
-ax.plot(YRS, ac_ben, color=BLUE, lw=3.6, marker="o", ms=6, zorder=3)
-ax.plot(YRS, ac_rec, color=ORANGE, lw=3.6, marker="o", ms=6, zorder=3)
-ax.text(2036.3, ac_ben[-1], "Lo que gana" + NL + "el país" + NL + f"USD {miles(ac_ben[-1])} M", color=BLUE, fontsize=13, fontweight="bold", va="center")
-ax.text(2036.3, ac_rec[-1] + 2600, "Lo máximo que" + NL + "recibe Cancillería" + NL + f"USD {miles(ac_rec[-1])} M", color=ORANGE, fontsize=13, fontweight="bold", va="center")
-ax.text(2035.2, 6300, f"{miles(np.floor(veces))} veces más", fontsize=17, fontweight="bold", color=NAVY, ha="right", va="center")
-ax.axvline(2031, color=GRAY, lw=0.8, ls="--", zorder=1)
-ax.text(2030.9, 61500, "Vence el PPT", fontsize=10, color=GRAY, ha="right", va="top")
-ax.set_xticks(YRS); ax.set_xticklabels([str(y) for y in YRS], fontsize=10.5)
-ax.set_xlim(2026.6, 2036.2); ax.set_ylim(0, 62000)
-ax.set_yticks(range(0, 60001, 10000)); ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: miles(v)))
-ax.set_ylabel("Millones de dólares, acumulado", fontsize=10.5, color=GRAY)
-ax.tick_params(axis="x", length=0); ax.tick_params(axis="y", labelsize=10, colors="#444444", length=3)
-ax.grid(axis="y", color="#e6e9ee", lw=0.7, zorder=0)
-for s_ in ["top", "right"]:
-    ax.spines[s_].set_visible(False)
-ax.spines["bottom"].set_color("#999999"); ax.spines["left"].set_color("#999999")
-fig.text(0.03, 0.965, "Aunque todos los migrantes con PPT pagaran la Visa R, lo que recibiría" + NL +
-         f"Cancillería es {miles(np.floor(veces))} veces menos que lo que el país gana si siguen regulares",
+# ======================= gráfico en dos paneles
+# Panel 1 (fáctico, sin el +8,8 %): lo que hoy gastan los migrantes con PPT, acumulado; es lo que está en juego cuando vence el PPT.
+# Panel 2: lo máximo que recibiría Cancillería frente a lo que gana el país con la Visa R (incluye el +8,8 % de la residencia).
+GRIS, GRIS_T = "#9aa3ae", "#6f7986"
+fig, (a1, a2) = plt.subplots(1, 2, figsize=(12.4, 5.9), gridspec_kw={"wspace": 0.28})
+fig.subplots_adjust(left=0.07, right=0.98, top=0.76, bottom=0.11)
+
+
+def estilo(ax, ymax, paso):
+    ax.set_xticks(YRS); ax.set_xticklabels([str(y) for y in YRS], fontsize=9.5)
+    ax.set_xlim(2026.6, 2036.4); ax.set_ylim(0, ymax)
+    ax.set_yticks(range(0, int(ymax) + 1, paso))
+    ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: miles(v)))
+    ax.tick_params(axis="x", length=0); ax.tick_params(axis="y", labelsize=9.5, colors="#444444", length=3)
+    ax.grid(axis="y", color="#e6e9ee", lw=0.7, zorder=0)
+    for s_ in ["top", "right"]:
+        ax.spines[s_].set_visible(False)
+    ax.spines["bottom"].set_color("#999999"); ax.spines["left"].set_color("#999999")
+    ax.axvline(2031, color=GRAY, lw=0.8, ls="--", zorder=1)
+    ax.text(2030.9, ymax * 0.985, "Vence el PPT", fontsize=9.5, color=GRAY, ha="right", va="top")
+
+
+# ---- panel 1
+a1.fill_between(YRS, 0, ac_tot, color=GRIS, alpha=0.15, lw=0, zorder=1)
+a1.plot(YRS, ac_tot, color=GRIS_T, lw=3.4, marker="o", ms=5.5, zorder=3)
+a1.text(2036, ac_tot[-1] + 1800, f"USD {miles(ac_tot[-1])} M", color=GRIS_T, fontsize=13, fontweight="bold", ha="right", va="bottom")
+a1.text(2027.0, 24000, f"USD {miles(c_ppt)} M" + NL + "cada año", color=GRIS_T, fontsize=12, fontweight="bold", ha="left", va="center")
+estilo(a1, 66000, 10000)
+a1.set_ylabel("Millones de dólares, acumulado", fontsize=10, color=GRAY)
+a1.set_title("1. Lo que está en juego: lo que gastan hoy en Colombia" + NL + "los migrantes con PPT", loc="left", fontsize=12.5, fontweight="bold", color=INK, pad=10)
+
+# ---- panel 2
+a2.fill_between(YRS, ac_rec, ac_ben, where=ac_ben >= ac_rec, interpolate=True, color=BLUE, alpha=0.12, lw=0, zorder=1)
+a2.plot(YRS, ac_ben, color=BLUE, lw=3.4, marker="o", ms=5.5, zorder=3)
+a2.plot(YRS, ac_rec, color=ORANGE, lw=3.4, marker="o", ms=5.5, zorder=3)
+a2.text(2036, ac_ben[-1] + 500, f"Lo que gana el país: USD {miles(ac_ben[-1])} M", color=BLUE, fontsize=11.5, fontweight="bold", ha="right", va="bottom")
+a2.text(2036, ac_rec[-1] + 450, "Lo máximo que recibe" + NL + f"Cancillería: USD {miles(ac_rec[-1])} M", color=ORANGE, fontsize=11.5, fontweight="bold", ha="right", va="bottom")
+a2.text(2035.3, 5600, f"{miles(np.floor(veces))} veces más", fontsize=17, fontweight="bold", color=NAVY, ha="right", va="center")
+estilo(a2, 17500, 2500)
+a2.set_title("2. Lo que recibiría Cancillería si todos pagaran la visa" + NL + "frente a lo que gana el país si siguen regulares", loc="left", fontsize=12.5, fontweight="bold", color=INK, pad=10)
+
+fig.text(0.02, 0.965, f"Los migrantes con PPT gastan USD {miles(c_ppt)} millones al año en Colombia; aunque todos pagaran la Visa R," + NL +
+         f"Cancillería recibiría {miles(np.floor(veces))} veces menos de lo que el país gana si siguen regulares",
          fontsize=15, fontweight="bold", ha="left", va="top")
-fig.text(0.03, 0.02, "Fuente: cálculos propios con DANE (GEIH 2025, cuentas nacionales), EPM VIII-2025, Migración Colombia y Cancillería; Ibáñez et al. (2025), JEEA;"
-         + " De Arcangelis y Joxhe (2015).", fontsize=7.4, color=GRAY, ha="left")
+fig.text(0.02, 0.02, "Fuente: cálculos propios con DANE (GEIH 2025, cuentas nacionales), EPM VIII-2025, Migración Colombia y Cancillería; Ibáñez et al. (2025), JEEA;"
+         + " De Arcangelis y Joxhe (2015). Panel 2: incluye el aumento de 8,8 % en el consumo por la residencia permanente.", fontsize=7.4, color=GRAY, ha="left")
 fig.savefig(FIG / "pr25_recaudo_maximo_vs_beneficio.png", dpi=250, facecolor="white"); plt.close(fig)
