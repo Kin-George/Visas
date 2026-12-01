@@ -78,7 +78,7 @@ print("cruce", cruce, "veces", round(veces, 1))
 # Panel 1 (fáctico, sin el +8,8 %): lo que hoy gastan los migrantes con PPT, acumulado; es lo que está en juego cuando vence el PPT.
 # Panel 2: lo máximo que recibiría Cancillería frente a lo que gana el país con la Visa R (incluye el +8,8 % de la residencia).
 GRIS, GRIS_T = "#9aa3ae", "#6f7986"
-fig, (a1, a2) = plt.subplots(1, 2, figsize=(13.2, 5.9), gridspec_kw={"wspace": 0.22, "width_ratios": [1.3, 1]})
+fig, (a1, a2) = plt.subplots(1, 2, figsize=(13.6, 5.9), gridspec_kw={"wspace": 0.2})
 fig.subplots_adjust(left=0.07, right=0.98, top=0.76, bottom=0.11)
 
 
@@ -98,26 +98,28 @@ def estilo(ax, ymax, paso, x0=2027, cada=1):
 
 
 # ---- panel 1
-a1.axvspan(2020.6, 2025.5, color="#eef1f5", lw=0, zorder=0)
 a1.fill_between(YH, 0, ac_hist, color=GRIS, alpha=0.15, lw=0, zorder=1)
 a1.plot(YH, ac_hist, color=GRIS_T, lw=3.4, marker="o", ms=5, zorder=3)
-a1.text(2023.05, 97500, "Lo que ya gastaron", color=GRIS_T, fontsize=10.5, ha="center", va="top", style="italic")
-a1.text(2027.2, 97500, "Proyección", color=GRIS_T, fontsize=10.5, ha="center", va="top", style="italic")
-a1.text(2020.9, ya + 4500, f"2021-2025:" + NL + f"USD {miles(ya)} M", color=GRIS_T, fontsize=12, fontweight="bold", ha="left", va="bottom")
-a1.text(2031.4, 32000, f"Desde 2026:" + NL + f"USD {miles(c_ppt)} M" + NL + "cada año", color=GRIS_T, fontsize=12, fontweight="bold", ha="left", va="center")
+for y_, v, ac in zip(YH, c_hist, ac_hist):
+    if y_ <= 2025:
+        a1.text(y_ - 0.12, ac + 1600, f"+{miles(v)}", color=GRIS_T, fontsize=10, fontweight="bold", ha="right", va="bottom")
+a1.text(2020.8, 50000, "Cada número: lo que gastaron" + NL + "ese año (millones de USD)", color=GRIS_T, fontsize=9.5, ha="left", va="center", style="italic")
+a1.text(2031.4, 32000, f"Desde 2026:" + NL + f"+USD {miles(c_ppt)} M" + NL + "cada año", color=GRIS_T, fontsize=12, fontweight="bold", ha="left", va="center")
 a1.text(2036, ac_hist[-1] + 1800, f"USD {miles(ac_hist[-1])} M", color=GRIS_T, fontsize=13, fontweight="bold", ha="right", va="bottom")
 estilo(a1, 100000, 20000, x0=2021, cada=3)
 a1.set_ylabel("Millones de dólares, acumulado", fontsize=10, color=GRAY)
 a1.set_title("1. Lo que está en juego: lo que gastan en Colombia" + NL + "los migrantes con PPT, desde 2021", loc="left", fontsize=12.5, fontweight="bold", color=INK, pad=10)
 
 # ---- panel 2
-a2.fill_between(YRS, ac_rec, ac_ben, where=ac_ben >= ac_rec, interpolate=True, color=BLUE, alpha=0.12, lw=0, zorder=1)
-a2.plot(YRS, ac_ben, color=BLUE, lw=3.4, marker="o", ms=5.5, zorder=3)
-a2.plot(YRS, ac_rec, color=ORANGE, lw=3.4, marker="o", ms=5.5, zorder=3)
-a2.text(2031.4, 16800, "Lo que el país pierde" + NL + "si quedan irregulares" + NL + f"USD {miles(ac_ben[-1])} M", color=BLUE, fontsize=12, fontweight="bold", ha="left", va="top")
-a2.text(2036, ac_rec[-1] + 450, "Lo máximo que recibiría" + NL + "Cancillería si todos pagaran" + NL + f"USD {miles(ac_rec[-1])} M", color=ORANGE, fontsize=11.5, fontweight="bold", ha="right", va="bottom")
-a2.text(2035.3, 5600, f"{miles(np.floor(veces))} veces más", fontsize=17, fontweight="bold", color=NAVY, ha="right", va="center")
-estilo(a2, 18500, 2500)
+pad = np.zeros(len(YH) - len(YRS))                                            # 2021-2026: aún no hay diferencia entre cobrar y no cobrar
+ben_h, rec_h = np.r_[pad, ac_ben], np.r_[pad, ac_rec]
+a2.fill_between(YH, rec_h, ben_h, where=ben_h >= rec_h, interpolate=True, color=BLUE, alpha=0.12, lw=0, zorder=1)
+a2.plot(YH, ben_h, color=BLUE, lw=3.4, marker="o", ms=5, zorder=3)
+a2.plot(YH, rec_h, color=ORANGE, lw=3.4, marker="o", ms=5, zorder=4)
+a2.text(2031.3, 16800, "Lo que el país pierde" + NL + "si quedan irregulares" + NL + f"USD {miles(ac_ben[-1])} M", color=BLUE, fontsize=12, fontweight="bold", ha="left", va="top")
+a2.text(2021.1, 1300, "Lo máximo que recibiría" + NL + "Cancillería si todos pagaran" + NL + f"USD {miles(ac_rec[-1])} M", color=ORANGE, fontsize=11.5, fontweight="bold", ha="left", va="bottom")
+a2.text(2036.1, 3400, f"{miles(np.floor(veces))} veces más", fontsize=17, fontweight="bold", color=NAVY, ha="right", va="center")
+estilo(a2, 18500, 2500, x0=2021, cada=3)
 a2.set_title("2. Lo que recibiría Cancillería frente a lo que el país" + NL + "pierde si la tarifa los deja en la irregularidad", loc="left", fontsize=12.5, fontweight="bold", color=INK, pad=10)
 
 fig.text(0.02, 0.965, "Aunque todos los migrantes con PPT pagaran la Visa R, Cancillería recibiría" + NL +
