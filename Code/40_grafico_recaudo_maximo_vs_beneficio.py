@@ -7,6 +7,10 @@ Beneficio económico (consumo de los hogares, mismos supuestos que Code/39; todo
     1/1,48 de lo que consumen (Ibáñez et al., 2025, JEEA), es decir, 32 % menos.
   - Base: consumo de los regulares 23,87 billones (GEIH 2025, Code/34) x 1.975.752 / 1.990.196 (titulares de PPT entre los regulares).
     Es conservador: la GEIH capta menos migrantes que los registros de Migración Colombia.
+Panel 1 desde 2021 (historia): consumo de los titulares de PPT en cada año = consumo de 2025 (USD 5.848 M)
+  x participación venezolana en el consumo de ese año / la de 2025 (GEIH; 2021 usa la de 2022, porque la GEIH de 2021 casi no
+  identifica a los venezolanos) x proporción de los titulares de hoy que ya tenían PPT ese año (EPM VIII-2025, año del PPT:
+  28,9 % en 2021, 81,2 % en 2022, 96,3 % en 2023, 99,6 % en 2024, 100 % en 2025). Desde 2026 se mantiene el nivel de 2025.
 Valores acumulados, millones de USD de 2025 (TRM 4.052,86). Salida: Outputs/Figures/pr25_recaudo_maximo_vs_beneficio.png y t40."""
 from pathlib import Path
 import numpy as np
@@ -47,6 +51,25 @@ d = pd.DataFrame({"anio": YRS, "recaudo_USD_M": recaudo, "beneficio_residencia_U
                   "aporte_total_regulares_USD_M": c_ppt, "aporte_total_acumulado_USD_M": ac_tot}).round(1)
 d.to_csv(TAB / "t40_recaudo_maximo_vs_beneficio.csv", index=False)
 print(d.to_string())
+
+# ---- historia 2021-2025 y aporte total desde 2021 (panel 1)
+g = pd.read_pickle(ROOT / "Datos" / "geih_migracion_2021_2026.pkl")
+g = g[(g.anio >= 2022) & (g.anio <= 2025)][["anio", "mes", "fex_c18", "pais_nac", "nacionalidad", "inglabo"]].apply(pd.to_numeric, errors="coerce")
+s_cons = {}
+for a_, gg in g.groupby("anio"):
+    w = gg.fex_c18 / gg.mes.nunique(); ven = (gg.pais_nac == 862) & (gg.nacionalidad == 3)
+    s_ = (gg.inglabo.fillna(0) * w)[ven].sum() / (gg.inglabo.fillna(0) * w).sum()
+    s_cons[int(a_)] = 0.9 * s_ / (0.9 * s_ + 1 - s_)
+s_cons[2021] = s_cons[2022]                                                 # la GEIH 2021 casi no identifica a los venezolanos
+CON_PPT = {2021: 0.289, 2022: 0.812, 2023: 0.963, 2024: 0.996, 2025: 1.0}   # titulares de hoy que ya tenían PPT (EPM, año del PPT)
+YH = np.arange(2021, 2037)
+c_hist = np.array([c_ppt * s_cons[y] / s_cons[2025] * CON_PPT[y] if y <= 2025 else c_ppt for y in YH])
+ac_hist = np.cumsum(c_hist)
+ya = ac_hist[YH == 2025][0]
+pd.DataFrame({"anio": YH, "participacion_consumo_pct": [100 * s_cons.get(y, s_cons[2025]) for y in YH],
+              "titulares_con_PPT_pct": [100 * CON_PPT.get(y, 1.0) for y in YH], "consumo_titulares_PPT_USD_M": c_hist,
+              "acumulado_desde_2021_USD_M": ac_hist}).round(2).to_csv(TAB / "t40b_aporte_desde_2021.csv", index=False)
+print("historia", c_hist[:5].round(0), "acumulado 2025", round(ya), "2036", round(ac_hist[-1]))
 cruce = YRS[np.argmax(ac_ben > ac_rec)]
 veces = ac_ben[-1] / ac_rec[-1]
 print("cruce", cruce, "veces", round(veces, 1))
@@ -55,13 +78,14 @@ print("cruce", cruce, "veces", round(veces, 1))
 # Panel 1 (fáctico, sin el +8,8 %): lo que hoy gastan los migrantes con PPT, acumulado; es lo que está en juego cuando vence el PPT.
 # Panel 2: lo máximo que recibiría Cancillería frente a lo que gana el país con la Visa R (incluye el +8,8 % de la residencia).
 GRIS, GRIS_T = "#9aa3ae", "#6f7986"
-fig, (a1, a2) = plt.subplots(1, 2, figsize=(12.4, 5.9), gridspec_kw={"wspace": 0.28})
+fig, (a1, a2) = plt.subplots(1, 2, figsize=(13.2, 5.9), gridspec_kw={"wspace": 0.22, "width_ratios": [1.3, 1]})
 fig.subplots_adjust(left=0.07, right=0.98, top=0.76, bottom=0.11)
 
 
-def estilo(ax, ymax, paso):
-    ax.set_xticks(YRS); ax.set_xticklabels([str(y) for y in YRS], fontsize=9.5)
-    ax.set_xlim(2026.6, 2036.4); ax.set_ylim(0, ymax)
+def estilo(ax, ymax, paso, x0=2027, cada=1):
+    xs = np.arange(x0, 2037)
+    ax.set_xticks(xs); ax.set_xticklabels([str(y) if (y - x0) % cada == 0 else "" for y in xs], fontsize=9.5)
+    ax.set_xlim(x0 - 0.4, 2036.4); ax.set_ylim(0, ymax)
     ax.set_yticks(range(0, int(ymax) + 1, paso))
     ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: miles(v)))
     ax.tick_params(axis="x", length=0); ax.tick_params(axis="y", labelsize=9.5, colors="#444444", length=3)
@@ -74,13 +98,17 @@ def estilo(ax, ymax, paso):
 
 
 # ---- panel 1
-a1.fill_between(YRS, 0, ac_tot, color=GRIS, alpha=0.15, lw=0, zorder=1)
-a1.plot(YRS, ac_tot, color=GRIS_T, lw=3.4, marker="o", ms=5.5, zorder=3)
-a1.text(2036, ac_tot[-1] + 1800, f"USD {miles(ac_tot[-1])} M", color=GRIS_T, fontsize=13, fontweight="bold", ha="right", va="bottom")
-a1.text(2027.0, 24000, f"USD {miles(c_ppt)} M" + NL + "cada año", color=GRIS_T, fontsize=12, fontweight="bold", ha="left", va="center")
-estilo(a1, 66000, 10000)
+a1.axvspan(2020.6, 2025.5, color="#eef1f5", lw=0, zorder=0)
+a1.fill_between(YH, 0, ac_hist, color=GRIS, alpha=0.15, lw=0, zorder=1)
+a1.plot(YH, ac_hist, color=GRIS_T, lw=3.4, marker="o", ms=5, zorder=3)
+a1.text(2023.05, 97500, "Lo que ya gastaron", color=GRIS_T, fontsize=10.5, ha="center", va="top", style="italic")
+a1.text(2027.2, 97500, "Proyección", color=GRIS_T, fontsize=10.5, ha="center", va="top", style="italic")
+a1.text(2020.9, ya + 4500, f"2021-2025:" + NL + f"USD {miles(ya)} M", color=GRIS_T, fontsize=12, fontweight="bold", ha="left", va="bottom")
+a1.text(2031.4, 32000, f"Desde 2026:" + NL + f"USD {miles(c_ppt)} M" + NL + "cada año", color=GRIS_T, fontsize=12, fontweight="bold", ha="left", va="center")
+a1.text(2036, ac_hist[-1] + 1800, f"USD {miles(ac_hist[-1])} M", color=GRIS_T, fontsize=13, fontweight="bold", ha="right", va="bottom")
+estilo(a1, 100000, 20000, x0=2021, cada=3)
 a1.set_ylabel("Millones de dólares, acumulado", fontsize=10, color=GRAY)
-a1.set_title("1. Lo que está en juego: lo que hoy gastan en Colombia" + NL + "los migrantes con PPT", loc="left", fontsize=12.5, fontweight="bold", color=INK, pad=10)
+a1.set_title("1. Lo que está en juego: lo que gastan en Colombia" + NL + "los migrantes con PPT, desde 2021", loc="left", fontsize=12.5, fontweight="bold", color=INK, pad=10)
 
 # ---- panel 2
 a2.fill_between(YRS, ac_rec, ac_ben, where=ac_ben >= ac_rec, interpolate=True, color=BLUE, alpha=0.12, lw=0, zorder=1)
