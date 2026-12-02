@@ -1,8 +1,8 @@
-anio,corte_Migracion,venezolanos_total,irregulares,regulares,pct_regulares,consumo_por_regular_millones_COP,consumo_por_regular_USD,consumo_regulares_billones_COP,pct_consumo_hogares,consumo_regulares_USD_M,consumo_hogares_DANE_billones,TRM_promedio,consumo_por_persona
-2019,dic-2019,1771237,1017152,754085,42.6,11.99,3655,9.04,1.24,2756,727.9,3281.09,estimado (promedio 2022-2025)
-2020,dic-2020,1729537,966714,762823,44.1,11.56,3131,8.82,1.25,2388,706.2,3693.36,estimado (promedio 2022-2025)
-2021,ago-2021,1842390,315643,1526747,82.9,12.31,3288,18.79,2.17,5021,867.1,3743.09,estimado (promedio 2022-2025)
-2022,dic-2022 (irregulares interpolados),2896748,404027,2492721,86.1,14.68,3449,36.59,3.37,8598,1084.4,4255.44,GEIH
-2023,dic-2023 (irregulares interpolados),2864796,469687,2395109,83.6,16.65,3849,39.87,3.42,9219,1166.7,4325.05,GEIH
-2024,31-dic-2024,2815611,454514,2361097,83.9,18.04,4430,42.58,3.41,10459,1248.2,4071.35,GEIH
-2025,jun-2025,2828195,479523,2348672,83.0,19.39,4783,45.53,3.36,11235,1356.9,4052.86,GEIH
+anio,corte_Migracion,dato_regulares,venezolanos_total,regulares,pct_regulares,consumo_por_regular_millones_COP,consumo_por_regular_USD,consumo_regulares_billones_COP,pct_consumo_hogares,consumo_regulares_USD_M,consumo_hogares_DANE_billones,TRM_promedio,consumo_por_persona
+2019,dic-2019,oficial,1771237,754085,42.6,11.99,3655,9.04,1.24,2756,727.9,3281.09,estimado (promedio 2022-2025)
+2020,dic-2020,oficial,1729537,762823,44.1,11.56,3131,8.82,1.25,2388,706.2,3693.36,estimado (promedio 2022-2025)
+2021,ago/dic-2021,suma de cortes,1842390,568688,30.9,14.98,4003,8.52,0.98,2277,867.1,3743.09,estimado (promedio 2022-2025)
+2022,dic-2022,estimado,2896748,1805019,62.3,15.97,3752,28.82,2.66,6772,1084.4,4255.44,GEIH
+2023,dic-2023,estimado,2864796,1973097,68.9,17.53,4054,34.59,2.96,7998,1166.7,4325.05,GEIH
+2024,31-dic-2024,oficial,2815611,2026391,72.0,18.8,4618,38.1,3.05,9357,1248.2,4071.35,GEIH
+2025,jun-2025,PPT oficial + otros de dic-2024,2828195,2033965,71.9,20.16,4973,41.0,3.02,10116,1356.9,4052.86,GEIH

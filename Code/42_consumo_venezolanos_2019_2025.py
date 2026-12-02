@@ -1,13 +1,10 @@
-"""Visa-R / 42: consumo de los migrantes venezolanos REGULARES en Colombia, 2019-2025.
-Cantidad de personas: Migración Colombia. Regulares = todos los que no están en situación irregular: regulares por
-ingreso o cédula de extranjería, PEP, PPT autorizado y en proceso de regularización del ETPV (es la definición que usa
-Migración Colombia cuando dice, por ejemplo, que "el 83 % cuenta con un estatus regular").
-Consumo por persona: GEIH (ingreso laboral) + cuentas nacionales (DANE), mismo método que Code/34; un regular consume
-48 % más que un irregular (Ibáñez et al., 2025), así que el consumo por regular = promedio x 1,48 / (1 - r + 1,48 r),
-con r = proporción de regulares de ese año.
-2019-2021: consumo por persona estimado (la GEIH disponible no los cubre bien); ver más abajo.
-2022 y 2023: no hay desglose oficial a diciembre a la mano; la proporción de irregulares se interpola entre feb-2022
-(11,9 %) y mar-2024 (17,0 %) y se aplica al total de diciembre.
+"""Visa-R / 42: consumo de los migrantes venezolanos REGULARES en Colombia, 2019-2025 (definición estricta).
+Regulares = solo quienes ya tienen estatus regular: PPT autorizado, PEP vigente, visa o cédula de extranjería, o ingreso
+regular sin superar el tiempo de permanencia. NO incluye a quienes están "en proceso de regularización" del ETPV.
+Cantidad de personas: Migración Colombia. Consumo por persona: GEIH (ingreso laboral) + cuentas nacionales (DANE), mismo
+método que Code/34; un regular consume 48 % más que un irregular (Ibáñez et al., 2025): consumo por regular =
+promedio x 1,48 / (1 - r + 1,48 r), con r = regulares / total de ese año.
+2019-2021: el consumo por persona se estima (la GEIH disponible no cubre bien esos años).
 Salida: Outputs/tables/t42_consumo_venezolanos_2019_2025.csv"""
 from pathlib import Path
 import numpy as np
@@ -40,30 +37,35 @@ for a_, gg in g.groupby("anio"):
     geih[int(a_)] = dict(s_ing=s_, s_cons=sc, n_geih=w[ven].sum(), c_pc=CH[int(a_)] * 1e12 * sc / w[ven].sum())
 k = np.mean([geih[y]["c_pc"] / (CH[y] * 1e12) for y in geih])        # consumo por venezolano / consumo de los hogares
 
-# ---- Migración Colombia: total e irregulares por año (cortes disponibles)
-#   2019 dic: 1.771.237 total, 754.085 regulares, 1.017.152 irregulares
-#   2020 dic: 1.729.537 total, 762.823 regulares, 966.714 irregulares
-#   2021 ago: 1.842.390 total = 344.688 regulares + 1.182.059 en proceso (ETPV, incluye PEP) + 315.643 irregulares
-#   2022 feb: 2.477.588 total, 295.038 irregulares (11,9 %)      2024 mar: 2.839.150 total, 482.849 irregulares (17,0 %)
-#   2024 dic: 2.815.611 total = 86.413 regulares + 1.939.978 PPT + 334.697 en proceso + 454.514 irregulares
-#   2025 jun: 2.828.195 total, 1.947.552 con PPT, 479.523 irregulares (tablero de Migración Colombia)
-def irr_interp(meses_desde_feb22):
-    return 0.11908 + (0.17007 - 0.11908) * meses_desde_feb22 / 25
-REG = {2019: (1_771_237, 1_017_152, "dic-2019"), 2020: (1_729_537, 966_714, "dic-2020"),
-       2021: (1_842_390, 315_643, "ago-2021"),
-       2022: (2_896_748, round(2_896_748 * irr_interp(10)), "dic-2022 (irregulares interpolados)"),
-       2023: (2_864_796, round(2_864_796 * irr_interp(22)), "dic-2023 (irregulares interpolados)"),
-       2024: (2_815_611, 454_514, "31-dic-2024"), 2025: (2_828_195, 479_523, "jun-2025")}
+# ---- Migración Colombia: venezolanos con estatus regular en firme (sin "en proceso")
+#   2019 dic: 754.085 regulares (incluye PEP) de 1.771.237           -> oficial
+#   2020 dic: 762.823 regulares de 1.729.537                          -> oficial
+#   2021 dic: 344.688 regulares (ago-2021) + 224.000 PPT aprobados (Migración Colombia, 10-dic-2021)       -> suma de dos cortes
+#   2022 dic: PPT autorizados estimados + otros regulares interpolados                                     -> estimado
+#   2023 dic: ídem                                                                                         -> estimado
+#      PPT autorizados = 1.939.978 (dic-2024) x proporción de titulares que ya tenían PPT ese año (EPM: 81,2 % en 2022,
+#      96,3 % en 2023); cuadra con ~1 millón en jun-2022, ~1,4 millones en sep-2022 y 1.931.114 en mar-2024.
+#      Otros regulares: interpolados entre 333.806 (feb-2022) y 73.684 (mar-2024).
+#   2024 dic: 86.413 regulares + 1.939.978 PPT autorizados = 2.026.391 de 2.815.611                       -> oficial
+#   2025 jun: 1.947.552 con PPT (tablero) + 86.413 otros regulares (se mantiene el dato de dic-2024)        -> casi oficial
+otros = lambda m: 333_806 + (73_684 - 333_806) * m / 25           # meses desde feb-2022
+REG = {2019: (1_771_237, 754_085, "dic-2019", "oficial"),
+       2020: (1_729_537, 762_823, "dic-2020", "oficial"),
+       2021: (1_842_390, 344_688 + 224_000, "ago/dic-2021", "suma de cortes"),
+       2022: (2_896_748, round(1_939_978 * 0.812 + otros(10)), "dic-2022", "estimado"),
+       2023: (2_864_796, round(1_939_978 * 0.963 + otros(22)), "dic-2023", "estimado"),
+       2024: (2_815_611, 86_413 + 1_939_978, "31-dic-2024", "oficial"),
+       2025: (2_828_195, 1_947_552 + 86_413, "jun-2025", "PPT oficial + otros de dic-2024")}
 
 rows = []
 for y in MIG:
-    n, irr, corte = REG[y]
-    reg = n - irr; r = reg / n
+    n, reg, corte, tipo = REG[y]
+    r = reg / n
     est = y not in geih
     c_prom = k * CH[y] * 1e12 if est else geih[y]["c_pc"]
     c_reg = c_prom * 1.48 / (1 - r + 1.48 * r)
     tot = c_reg * reg / 1e12
-    rows.append({"anio": y, "corte_Migracion": corte, "venezolanos_total": n, "irregulares": irr, "regulares": reg,
+    rows.append({"anio": y, "corte_Migracion": corte, "dato_regulares": tipo, "venezolanos_total": n, "regulares": reg,
                  "pct_regulares": round(100 * r, 1),
                  "consumo_por_regular_millones_COP": round(c_reg / 1e6, 2), "consumo_por_regular_USD": round(c_reg / TRM[y]),
                  "consumo_regulares_billones_COP": round(tot, 2), "pct_consumo_hogares": round(100 * tot / CH[y], 2),
