@@ -1,13 +1,13 @@
-"""Visa-R / 42: consumo de los migrantes venezolanos en Colombia, 2019-2025.
-Cantidad de personas: Migración Colombia (la GEIH capta muchos menos venezolanos que los registros administrativos).
-Consumo por persona: GEIH (ingreso laboral) + cuentas nacionales (DANE), mismo método que Code/34:
-  1. Participación venezolana en el ingreso laboral (GEIH) -> en el consumo, descontando 10 % de remesas: 0,9 s / (0,9 s + 1 - s).
-  2. Consumo de los venezolanos según la GEIH = consumo de los hogares del año (DANE, precios corrientes) x esa participación.
-  3. Consumo por venezolano = ese consumo / venezolanos que capta la GEIH.
-  4. Consumo total = consumo por venezolano x venezolanos según Migración Colombia.
-2019-2021: la GEIH disponible (2021-2026) casi no identifica a los venezolanos en 2021 y no cubre 2019-2020. Para esos años el
-consumo por venezolano se estima como el promedio 2022-2025 de su relación con el consumo de los hogares de cada año.
-Venezolanos = nacidos en Venezuela con nacionalidad solo extranjera.
+"""Visa-R / 42: consumo de los migrantes venezolanos REGULARES en Colombia, 2019-2025.
+Cantidad de personas: Migración Colombia. Regulares = todos los que no están en situación irregular: regulares por
+ingreso o cédula de extranjería, PEP, PPT autorizado y en proceso de regularización del ETPV (es la definición que usa
+Migración Colombia cuando dice, por ejemplo, que "el 83 % cuenta con un estatus regular").
+Consumo por persona: GEIH (ingreso laboral) + cuentas nacionales (DANE), mismo método que Code/34; un regular consume
+48 % más que un irregular (Ibáñez et al., 2025), así que el consumo por regular = promedio x 1,48 / (1 - r + 1,48 r),
+con r = proporción de regulares de ese año.
+2019-2021: consumo por persona estimado (la GEIH disponible no los cubre bien); ver más abajo.
+2022 y 2023: no hay desglose oficial a diciembre a la mano; la proporción de irregulares se interpola entre feb-2022
+(11,9 %) y mar-2024 (17,0 %) y se aplica al total de diciembre.
 Salida: Outputs/tables/t42_consumo_venezolanos_2019_2025.csv"""
 from pathlib import Path
 import numpy as np
@@ -40,23 +40,35 @@ for a_, gg in g.groupby("anio"):
     geih[int(a_)] = dict(s_ing=s_, s_cons=sc, n_geih=w[ven].sum(), c_pc=CH[int(a_)] * 1e12 * sc / w[ven].sum())
 k = np.mean([geih[y]["c_pc"] / (CH[y] * 1e12) for y in geih])        # consumo por venezolano / consumo de los hogares
 
+# ---- Migración Colombia: total e irregulares por año (cortes disponibles)
+#   2019 dic: 1.771.237 total, 754.085 regulares, 1.017.152 irregulares
+#   2020 dic: 1.729.537 total, 762.823 regulares, 966.714 irregulares
+#   2021 ago: 1.842.390 total = 344.688 regulares + 1.182.059 en proceso (ETPV, incluye PEP) + 315.643 irregulares
+#   2022 feb: 2.477.588 total, 295.038 irregulares (11,9 %)      2024 mar: 2.839.150 total, 482.849 irregulares (17,0 %)
+#   2024 dic: 2.815.611 total = 86.413 regulares + 1.939.978 PPT + 334.697 en proceso + 454.514 irregulares
+#   2025 jun: 2.828.195 total, 1.947.552 con PPT, 479.523 irregulares (tablero de Migración Colombia)
+def irr_interp(meses_desde_feb22):
+    return 0.11908 + (0.17007 - 0.11908) * meses_desde_feb22 / 25
+REG = {2019: (1_771_237, 1_017_152, "dic-2019"), 2020: (1_729_537, 966_714, "dic-2020"),
+       2021: (1_842_390, 315_643, "ago-2021"),
+       2022: (2_896_748, round(2_896_748 * irr_interp(10)), "dic-2022 (irregulares interpolados)"),
+       2023: (2_864_796, round(2_864_796 * irr_interp(22)), "dic-2023 (irregulares interpolados)"),
+       2024: (2_815_611, 454_514, "31-dic-2024"), 2025: (2_828_195, 479_523, "jun-2025")}
+
 rows = []
 for y in MIG:
-    n, corte = MIG[y]
+    n, irr, corte = REG[y]
+    reg = n - irr; r = reg / n
     est = y not in geih
-    c_pc = k * CH[y] * 1e12 if est else geih[y]["c_pc"]
-    tot = c_pc * n / 1e12
-    rows.append({"anio": y, "venezolanos_Migracion": n, "corte_Migracion": corte,
-                 "venezolanos_GEIH": np.nan if est else round(geih[y]["n_geih"]),
-                 "consumo_hogares_DANE_billones": round(CH[y], 1),
-                 "consumo_por_venezolano_millones_COP": round(c_pc / 1e6, 2),
-                 "consumo_por_venezolano_USD": round(c_pc / TRM[y]),
-                 "consumo_venezolanos_billones_COP": round(tot, 2),
-                 "pct_consumo_hogares": round(100 * tot / CH[y], 2),
-                 "consumo_venezolanos_USD_M": round(tot * 1e12 / TRM[y] / 1e6),
-                 "TRM_promedio": TRM[y],
-                 "consumo_por_persona": "estimado (promedio 2022-2025)" if est else "GEIH"})
+    c_prom = k * CH[y] * 1e12 if est else geih[y]["c_pc"]
+    c_reg = c_prom * 1.48 / (1 - r + 1.48 * r)
+    tot = c_reg * reg / 1e12
+    rows.append({"anio": y, "corte_Migracion": corte, "venezolanos_total": n, "irregulares": irr, "regulares": reg,
+                 "pct_regulares": round(100 * r, 1),
+                 "consumo_por_regular_millones_COP": round(c_reg / 1e6, 2), "consumo_por_regular_USD": round(c_reg / TRM[y]),
+                 "consumo_regulares_billones_COP": round(tot, 2), "pct_consumo_hogares": round(100 * tot / CH[y], 2),
+                 "consumo_regulares_USD_M": round(tot * 1e12 / TRM[y] / 1e6), "consumo_hogares_DANE_billones": round(CH[y], 1),
+                 "TRM_promedio": TRM[y], "consumo_por_persona": "estimado (promedio 2022-2025)" if est else "GEIH"})
 t = pd.DataFrame(rows)
 t.to_csv(TAB / "t42_consumo_venezolanos_2019_2025.csv", index=False)
 pd.set_option("display.width", 250); print(t.to_string(index=False))
-print("k", k, {y: round(100 * v["s_cons"], 3) for y, v in geih.items()})
