@@ -23,9 +23,9 @@ fig, ax = plt.subplots(figsize=(10, 6.6)); fig.subplots_adjust(left=0.13, right=
 ax.fill_between(Y, S, H, color=BLUE, alpha=0.18, lw=0, zorder=1)
 ax.plot(Y, H, color=BLUE, lw=3.4, marker="o", ms=6, zorder=4)
 ax.plot(Y, S, color=GRAY2, lw=2.8, ls="--", marker="o", ms=5, zorder=3)
-ax.text(2025.15, H[-1] + 15000, "Con los venezolanos" + NL + f"regulares: {miles(H[-1])}", color=BLUE, fontsize=12, fontweight="bold", ha="left", va="center")
-ax.text(2025.15, S[-1] - 17000, "Sin los venezolanos" + NL + f"regulares: {miles(S[-1])}", color=GRAY2, fontsize=12, fontweight="bold", ha="left", va="center")
-ax.text(2025.15, (H[-1] + S[-1]) / 2 - 800, f"−{miles(R[-1])}", color=NAVY, fontsize=12, fontweight="bold", ha="left", va="center")
+ax.text(2025.15, H[-1] + 15000, "Consumo real" + NL + f"del país: {miles(H[-1])}", color=BLUE, fontsize=12, fontweight="bold", ha="left", va="center")
+ax.text(2025.15, S[-1] - 22000, "Si no estuvieran los" + NL + "venezolanos regulares:" + NL + f"{miles(S[-1])}", color=GRAY2, fontsize=12, fontweight="bold", ha="left", va="center")
+ax.text(2025.15, (H[-1] + S[-1]) / 2 - 800, f"Su aporte: {miles(R[-1])}", color=NAVY, fontsize=12, fontweight="bold", ha="left", va="center")
 # años de la entrega masiva del PPT gratuito (ETPV: creado en 2021; la mayoría de los PPT se entregaron en 2022-2023)
 for x_ in (2021, 2023):
     ax.axvline(x_, color=GRAY, lw=1.1, ls=":", zorder=2)
