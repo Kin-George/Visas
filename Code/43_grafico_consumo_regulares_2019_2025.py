@@ -88,3 +88,66 @@ fig.text(0.03, 0.035, "*2021: suma de cortes (ago. y dic.); 2022-2023: regulares
 fig.text(0.03, 0.014, "Fuente: cálculos propios con DANE (GEIH, cuentas nacionales), EPM VIII-2025, Migración Colombia y Banco de la República; Ibáñez et al. (2025), JEEA.",
          fontsize=7.2, color=GRAY, ha="left")
 fig.savefig(FIG / "pr26_consumo_regulares_2019_2025.png", dpi=250, facecolor="white"); plt.close(fig)
+
+# ======================= pr26a: barras, peso en el consumo frente a aporte al aumento (2019-2025)
+LBLUE, LGRAY = "#9fc0ea", "#d9dde3"
+peso, aporte = 100 * reg[-1] / hog[-1], sh_aum
+fig, ax = plt.subplots(figsize=(9.6, 4.6)); fig.subplots_adjust(left=0.27, right=0.95, top=0.7, bottom=0.14)
+filas = [("Consumo de los hogares" + NL + "en 2025", peso, f"USD {miles(reg[-1])} M de USD {miles(hog[-1])} M"),
+         ("Aumento del consumo" + NL + "entre 2019 y 2025", aporte, f"USD {miles(aum_reg)} M de USD {miles(aum_hog)} M")]
+for k_, (nom, v, det) in enumerate(filas):
+    y_ = -k_
+    ax.barh(y_, v, 0.56, color=BLUE, zorder=2)
+    ax.barh(y_, 100 - v, 0.56, left=v, color=LGRAY, zorder=2)
+    ax.text(v + 1.2, y_, f"{pc(v, 1)} %", ha="left", va="center", fontsize=17, fontweight="bold", color=BLUE, zorder=3)
+    ax.text(99, y_, "Resto de los hogares", ha="right", va="center", fontsize=10.5, color="#5b6573", zorder=3)
+    ax.text(0, y_ - 0.38, det, ha="left", va="top", fontsize=9.5, color=GRAY)
+ax.set_yticks([0, -1]); ax.set_yticklabels([f[0] for f in filas], fontsize=11.5); ax.tick_params(axis="y", length=0)
+ax.set_xticks([]); ax.set_xlim(0, 100); ax.set_ylim(-1.75, 0.45)
+for s_ in ax.spines.values():
+    s_.set_visible(False)
+ax.text(0, 0.38, "Venezolanos regulares", ha="left", va="bottom", fontsize=11, fontweight="bold", color=BLUE)
+fig.text(0.03, 0.96, f"Los venezolanos regulares son el {pc(peso, 0)} % del consumo de los hogares," + NL +
+         f"pero explican el {pc(aporte, 1)} % de lo que creció entre 2019 y 2025: más del doble de su peso",
+         fontsize=15, fontweight="bold", ha="left", va="top")
+fig.text(0.03, 0.78, "Consumo de los hogares en Colombia, millones de dólares (TRM promedio de cada año). Regulares: PPT, PEP, visa o cédula.",
+         fontsize=10, ha="left", va="top", color=GRAY)
+fig.text(0.03, 0.025, "Fuente: cálculos propios con DANE (GEIH, cuentas nacionales), EPM VIII-2025, Migración Colombia y Banco de la República.",
+         fontsize=7.4, color=GRAY, ha="left")
+fig.savefig(FIG / "pr26a_aporte_al_aumento_consumo.png", dpi=250, facecolor="white"); plt.close(fig)
+
+# ======================= pr26b: solo venezolanos regulares; un tercio de lo que gastan se debe a la regularidad
+fig, ax = plt.subplots(figsize=(9.6, 6.0)); fig.subplots_adjust(left=0.1, right=0.78, top=0.8, bottom=0.11)
+ax.fill_between(Y, irr, reg, color=BLUE, alpha=0.16, lw=0, zorder=1)
+ax.plot(Y, irr, color=ORANGE, lw=2.4, ls="--", marker="o", ms=5, zorder=3)
+ax.plot(Y, reg, color=BLUE, lw=3.4, marker="o", ms=6, zorder=4)
+for x_, v in zip(Y, reg):
+    ax.text(x_ - (0.1 if x_ == 2021 else 0), v + 300, miles(v), ha="right" if x_ == 2021 else "center", va="bottom",
+            fontsize=10.5, fontweight="bold", color=BLUE)
+for x_, lo, d_ in zip(Y, irr, delta):
+    if d_ > 1500:
+        ax.text(x_, lo + d_ / 2, f"+{miles(d_)}", ha="center", va="center", fontsize=10, fontweight="bold", color=NAVY)
+ax.text(2025.25, reg[-1], "Lo que gastan" + NL + "los regulares", color=BLUE, fontsize=11.5, fontweight="bold", ha="left", va="center")
+ax.text(2025.25, irr[-1], "Lo que gastarían" + NL + "si fueran irregulares", color=ORANGE, fontsize=11.5, fontweight="bold", ha="left", va="center")
+ax.text(2018.85, 8200, "La franja azul es lo que" + NL + "gastan de más por ser" + NL + f"regulares: USD {miles(delta[-1])} M" + NL + "en 2025",
+        fontsize=11.5, fontweight="bold", color=NAVY, ha="left", va="center")
+ax.set_ylim(0, 12_000); ax.set_yticks(range(0, 12_001, 2_000))
+ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: miles(v)))
+ax.set_ylabel("Millones de dólares al año", fontsize=10.5, color=GRAY)
+ax.set_xticks(Y); ax.set_xticklabels([str(y) + ("*" if e else "") for y, e in zip(Y, est)])
+ax.set_xlim(2018.6, 2025.2)
+ax.tick_params(axis="x", length=0, labelsize=10.5); ax.tick_params(axis="y", labelsize=9.5, colors="#444444", length=3)
+ax.grid(axis="y", color="#e6e9ee", lw=0.7, zorder=0)
+for s_ in ["top", "right"]:
+    ax.spines[s_].set_visible(False)
+ax.spines["bottom"].set_color("#999999"); ax.spines["left"].set_color("#999999")
+fig.text(0.03, 0.97, f"Un tercio de lo que gastan los venezolanos regulares se debe a que son regulares:" + NL +
+         f"USD {miles(delta[-1])} millones en 2025 y USD {miles(delta.sum())} millones entre 2019 y 2025",
+         fontsize=14.5, fontweight="bold", ha="left", va="top")
+fig.text(0.03, 0.865, "Consumo de los venezolanos con estatus regular (PPT, PEP, visa o cédula), millones de dólares al año."
+         + NL + "Con permiso consumen 48 % más; sin él gastarían 32 % menos.", fontsize=10, ha="left", va="top", color=GRAY)
+fig.text(0.03, 0.035, "*2021: suma de cortes (ago. y dic.); 2022-2023: regulares estimados con los PPT autorizados y la EPM; 2025: junio. TRM promedio de cada año.",
+         fontsize=7.2, color=GRAY, ha="left")
+fig.text(0.03, 0.014, "Fuente: cálculos propios con DANE (GEIH, cuentas nacionales), EPM VIII-2025, Migración Colombia y Banco de la República; Ibáñez et al. (2025), JEEA.",
+         fontsize=7.2, color=GRAY, ha="left")
+fig.savefig(FIG / "pr26b_regularidad_un_tercio.png", dpi=250, facecolor="white"); plt.close(fig)
