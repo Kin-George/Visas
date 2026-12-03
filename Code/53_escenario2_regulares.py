@@ -45,8 +45,8 @@ ax.hlines(HOY, 2025, 2036.3, color=GRAY, lw=1, ls=":", zorder=2)
 ax.plot(YH, GH, color=HIST, lw=3.4, marker="o", ms=5.5, zorder=4)
 ax.plot(np.r_[2025, YP], np.r_[HOY, GP], color=BLUE, lw=3.4, marker="o", ms=5.5, zorder=4)
 for x_, v in zip(YH, GH):
-    ax.text(x_ - (0.12 if x_ in (2021, 2022, 2023, 2024) else 0), v + 350, miles(v), ha="right" if x_ in (2021, 2022, 2023, 2024) else "center",
-            va="bottom", fontsize=10, fontweight="bold", color=HIST)
+    ax.text(x_ - (0.12 if x_ in (2022, 2023, 2024) else 0), v + 350 if x_ != 2021 else v - 400, miles(v), ha="right" if x_ in (2022, 2023, 2024) else "center",
+            va="bottom" if x_ != 2021 else "top", fontsize=10, fontweight="bold", color=HIST)
 ax.text(2036, GP[-1] - 400, miles(GP[-1]), ha="center", va="top", fontsize=12, fontweight="bold", color=BLUE)
 ax.axvline(2025.5, color="#b5bcc6", lw=0.8, zorder=1)
 ax.text(2022, 13_800, "Lo que ya gastaron (datos reales)", fontsize=10.5, color=HIST, ha="center", va="top", style="italic")
