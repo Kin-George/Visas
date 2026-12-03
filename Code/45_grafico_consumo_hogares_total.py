@@ -44,3 +44,40 @@ fig.text(0.03, 0.02, "Fuente: DANE, cuentas nacionales (enfoque del gasto, preci
          fontsize=7.6, color=GRAY, ha="left")
 fig.savefig(FIG / "pr28_consumo_hogares_total.png", dpi=250, facecolor="white"); plt.close(fig)
 print(t[["anio", "hogares_USD_M"]].to_string(index=False), "crec", round(crec, 1))
+
+# ======================= pr28b: total frente a "sin migrantes venezolanos" (total - consumo de todos los venezolanos)
+GRAY2 = "#6f7986"
+S = t.colombianos_sin_venezolanos_USD_M.values
+V = t.venezolanos_todos_USD_M.values
+fig, ax = plt.subplots(figsize=(9.6, 6.0)); fig.subplots_adjust(left=0.1, right=0.8, top=0.8, bottom=0.11)
+ax.fill_between(Y, S, H, color=BLUE, alpha=0.18, lw=0, zorder=1)
+ax.plot(Y, S, color=GRAY2, lw=2.8, ls="--", marker="o", ms=5, zorder=3)
+ax.plot(Y, H, color=BLUE, lw=3.4, marker="o", ms=6.5, zorder=4)
+for x_, v in zip(Y[:-1], H[:-1]):
+    if x_ == 2020:
+        ax.text(x_, S[1] - 7000, miles(v), ha="center", va="top", fontsize=10.5, fontweight="bold", color=BLUE)
+    else:
+        ax.text(x_ - (0.08 if x_ > 2020 else 0), v + 5000, miles(v), ha="right" if x_ > 2020 else "center", va="bottom",
+                fontsize=10.5, fontweight="bold", color=BLUE)
+ax.text(2025.2, H[-1] + 13000, "Con los migrantes" + NL + f"venezolanos: {miles(H[-1])}", color=BLUE, fontsize=11, fontweight="bold", ha="left", va="center")
+ax.text(2025.2, S[-1] - 15000, "Sin los migrantes" + NL + f"venezolanos: {miles(S[-1])}", color=GRAY2, fontsize=11, fontweight="bold", ha="left", va="center")
+ax.text(2025.2, (H[-1] + S[-1]) / 2 - 1000, f"−{miles(V[-1])}", color=NAVY, fontsize=11, fontweight="bold", ha="left", va="center")
+ax.set_ylim(150_000, 360_000); ax.set_yticks(range(150_000, 350_001, 50_000))
+ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: miles(v)))
+ax.set_ylabel("Millones de dólares al año", fontsize=10.5, color=GRAY)
+ax.set_xticks(Y); ax.set_xlim(2018.6, 2025.15)
+ax.tick_params(axis="x", length=0, labelsize=11); ax.tick_params(axis="y", labelsize=10, colors="#444444", length=3)
+ax.grid(axis="y", color="#e6e9ee", lw=0.7, zorder=0)
+for s_ in ["top", "right"]:
+    ax.spines[s_].set_visible(False)
+ax.spines["bottom"].set_color("#999999"); ax.spines["left"].set_color("#999999")
+fig.text(0.03, 0.965, f"Sin los migrantes venezolanos, el gasto de los hogares en Colombia" + NL +
+         f"habría sido USD {miles(V[-1])} millones menor en 2025", fontsize=15, fontweight="bold", ha="left", va="top")
+fig.text(0.03, 0.855, "Consumo de los hogares, millones de dólares al año. La franja azul es lo que gastan los migrantes venezolanos (regulares e irregulares).",
+         fontsize=10, ha="left", va="top", color=GRAY)
+fig.text(0.03, 0.035, "Venezolanos: población de Migración Colombia x gasto por persona (GEIH). Sin migrantes: consumo total menos el de ellos; no incluye efectos indirectos"
+         + " sobre otros hogares.", fontsize=7.4, color=GRAY, ha="left")
+fig.text(0.03, 0.014, "Fuente: cálculos propios con DANE (cuentas nacionales, GEIH), Migración Colombia y Banco de la República (TRM promedio de cada año).",
+         fontsize=7.4, color=GRAY, ha="left")
+fig.savefig(FIG / "pr28b_consumo_sin_venezolanos.png", dpi=250, facecolor="white"); plt.close(fig)
+print(pd.DataFrame({"anio": Y, "total": H, "sin_venezolanos": S, "venezolanos": V}).round(0).to_string(index=False))
