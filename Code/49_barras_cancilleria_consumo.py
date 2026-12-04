@@ -1,6 +1,6 @@
 """Visa-R / 49: tres barras en millones de USD.
   1. Ingreso de Cancillería con la tarifa al ritmo tendencial: visas nuevas 2027-2031 (5.984 + 7.450 + 8.916 + 10.382 + 11.848) x USD 464.
-  2. Ingreso de Cancillería si absolutamente todos los venezolanos regulares compraran la visa: 2.033.965 (Migración Colombia,
+  2. Ingreso de Cancillería si absolutamente todos los titulares de PPT compraran la visa: 1.947.552 (Migración Colombia;
      jun-2025: PPT, PEP, visa o cédula) x USD 464, una sola vez.
   3. Aporte al consumo de los venezolanos regulares en 2025 (t43, Code/43), cada año.
 Salida: Outputs/Figures/pr33_cancilleria_vs_consumo.png"""
@@ -19,13 +19,13 @@ miles = lambda x: f"{x:,.0f}".replace(",", ".")
 
 TARIFA = 464
 tend = (5_984 + 7_450 + 8_916 + 10_382 + 11_848) * TARIFA / 1e6
-regulares = pd.read_csv(TAB / "t42_consumo_venezolanos_2019_2025.csv").set_index("anio").loc[2025, "regulares"]
-todos = regulares * TARIFA / 1e6
+PPT = 1_947_552                                   # solo los titulares de PPT necesitan la Visa R (los demás ya tienen visa o cédula)
+todos = PPT * TARIFA / 1e6
 consumo = pd.read_csv(TAB / "t43_consumo_colombianos_venezolanos_USD.csv").set_index("anio").loc[2025, "venezolanos_regulares_USD_M"]
 print("tendencial", round(tend, 1), "todos", round(todos, 1), "consumo", round(consumo), "veces", round(consumo / todos, 1), round(consumo / tend))
 
 barras = [("Cancillería con la tarifa" + NL + "al ritmo de hoy" + NL + "(total 2027-2031)", tend, LORANGE),
-          ("Cancillería si todos los" + NL + "venezolanos regulares" + NL + "compraran la visa (una vez)", todos, ORANGE),
+          ("Cancillería si todos los" + NL + "titulares de PPT" + NL + "compraran la visa (una vez)", todos, ORANGE),
           ("Lo que gastan en Colombia" + NL + "los venezolanos regulares" + NL + "(cada año)", consumo, BLUE)]
 fig, ax = plt.subplots(figsize=(10, 6.2)); fig.subplots_adjust(left=0.1, right=0.97, top=0.8, bottom=0.2)
 for i, (nom, v, c_) in enumerate(barras):
@@ -40,11 +40,11 @@ ax.grid(axis="y", color="#e6e9ee", lw=0.7, zorder=0)
 for s_ in ["top", "right"]:
     ax.spines[s_].set_visible(False)
 ax.spines["bottom"].set_color("#999999"); ax.spines["left"].set_color("#999999")
-fig.text(0.03, 0.965, f"Aunque todos los venezolanos regulares pagaran la Visa R, Cancillería recibiría" + NL +
-         f"USD {miles(todos)} millones una sola vez; ellos gastan USD {miles(consumo)} millones cada año en Colombia",
+fig.text(0.03, 0.965, f"Aunque todos los titulares de PPT pagaran la Visa R, Cancillería recibiría" + NL +
+         f"USD {miles(todos)} millones una sola vez; los regulares gastan USD {miles(consumo)} millones cada año en Colombia",
          fontsize=15, fontweight="bold", ha="left", va="top")
 fig.text(0.03, 0.86, "Millones de dólares. Tarifa de la Visa R: USD 464.", fontsize=10.5, ha="left", va="top", color=GRAY)
-fig.text(0.03, 0.03, f"Ritmo de hoy: visas nuevas según la tendencia de Cancillería. Todos: {miles(regulares)} venezolanos regulares (PPT, PEP, visa o cédula; Migración Colombia, junio de 2025)."
+fig.text(0.03, 0.03, f"Ritmo de hoy: visas nuevas según la tendencia de Cancillería. Todos: {miles(PPT)} titulares de PPT (Migración Colombia, 2025); los demás regulares ya tienen visa o cédula."
          + NL + "Gasto: consumo de los venezolanos regulares en 2025. Fuente: cálculos propios con DANE (cuentas nacionales, GEIH), Migración Colombia y Cancillería.",
          fontsize=8, color=GRAY, ha="left")
 fig.savefig(FIG / "pr33_cancilleria_vs_consumo.png", dpi=250, facecolor="white"); plt.close(fig)
